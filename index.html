@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LogBuoy · le immersioni del tuo Garmin nel logbook SSI</title>
+<meta name="description" content="LogBuoy porta le immersioni registrate dal tuo Garmin nel logbook SSI: sito, sonda, Nitrox e doppioni, in tre passi.">
+<meta name="theme-color" content="#0F3446">
+<link rel="icon" href="assets/logo-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/logo-180.png">
+<meta property="og:title" content="LogBuoy">
+<meta property="og:description" content="Le immersioni del tuo Garmin nel logbook SSI, senza riscriverle a mano.">
+<meta property="og:image" content="assets/logo-512.png">
+<link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script src="config.js"></script>
+</head>
+<body>
+
+<canvas id="mare" aria-hidden="true"></canvas>
+<div class="fallback" aria-hidden="true"></div>
+
+<!-- profondimetro -->
+<div class="gauge" aria-hidden="true">
+  <div class="gauge-track"><div class="gauge-fill" id="gaugeFill"></div></div>
+  <div class="gauge-read"><span id="depth">0</span><small> m</small></div>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="LogBuoy, torna su">
+    <img src="assets/logo.svg" alt="" width="34" height="34"><span>LogBuoy</span>
+  </a>
+  <a class="topbar-cta" href="#scarica">Scarica</a>
+</header>
+
+<main id="top">
+  <!-- superficie -->
+  <section class="hero" data-depth="0">
+    <div class="hero-text">
+      <h1>Le immersioni del tuo Garmin, nel logbook SSI.</h1>
+      <p class="lead">Come il pedagno porta in superficie il segnale del sub, LogBuoy porta le immersioni dall'orologio al tuo logbook digitale. Senza riscriverle a mano.</p>
+      <div class="hero-actions">
+        <a class="btn primary" id="heroDownload" href="#scarica">Scarica LogBuoy</a>
+        <span class="hero-meta" id="heroMeta">Per Windows 10 e 11</span>
+      </div>
+    </div>
+    <a class="scroll-hint" href="#cosa-fa">Scendi<span aria-hidden="true"></span></a>
+  </section>
+
+  <section class="stop" id="cosa-fa" data-depth="6">
+    <div class="card">
+      <p class="depth-tag">6 metri</p>
+      <h2>Basta copiare a mano</h2>
+      <p>Il tuo Descent registra tutto: profondità, tempo, temperatura, pressioni della bombola, posizione GPS. LogBuoy prende quei dati da Garmin Connect e li scrive nel logbook SSI, immersione per immersione, con il sito giusto.</p>
+    </div>
+  </section>
+
+  <section class="stop" data-depth="14">
+    <div class="card wide">
+      <p class="depth-tag">14 metri</p>
+      <h2>Tre passi, poi riemergi</h2>
+      <ol class="steps">
+        <li><b>Accedi</b><span>Email e password di Garmin Connect e SSI. Se vuoi, le ricorda il portachiavi di Windows.</span></li>
+        <li><b>Scegli il periodo</b><span>Una data, oppure "dall'ultima importazione". Solo immersioni con bombole: l'apnea resta fuori.</span></li>
+        <li><b>Controlla e carica</b><span>Verifichi sito e tipo di immersione, aggiungi compagni e attrezzatura, e carichi tutto con un clic.</span></li>
+      </ol>
+      <figure class="shot">
+        <img src="assets/schermata.png" alt="Schermata di LogBuoy: elenco delle immersioni con profondità e sito SSI, e il dettaglio dell'immersione selezionata" loading="lazy" width="1280" height="820">
+      </figure>
+    </div>
+  </section>
+
+  <section class="stop" data-depth="22">
+    <div class="card">
+      <p class="depth-tag">22 metri</p>
+      <h2>Il sito lo trova da solo</h2>
+      <p>Dal punto GPS dell'orologio LogBuoy propone il sito SSI più vicino. Se non c'è, scegli dalla lista dei siti intorno o lo cerchi per nome. Il tipo di immersione segue il logbook: SCUBA, Extended Range, SCR, CCR.</p>
+    </div>
+  </section>
+
+  <section class="stop" data-depth="30">
+    <div class="card">
+      <p class="depth-tag">30 metri</p>
+      <h2>La sonda parla per te</h2>
+      <p>Con la sonda Garmin le pressioni di inizio e fine arrivano dal file dell'immersione. Il volume della bombola si ricava dai litri consumati, e se respiravi Nitrox l'immersione viene segnata così.</p>
+    </div>
+  </section>
+
+  <section class="stop" data-depth="36">
+    <div class="card">
+      <p class="depth-tag">36 metri</p>
+      <h2>Niente doppioni</h2>
+      <p>Prima di caricare, LogBuoy legge il tuo logbook SSI e mette da parte le immersioni già presenti. Quelle simili ma con un orario diverso te le segnala, così decidi tu.</p>
+      <p class="note">Le password restano sul tuo computer: LogBuoy parla direttamente con Garmin e SSI, senza passare da altri server.</p>
+    </div>
+  </section>
+
+  <!-- fondale: download -->
+  <section class="bottom" id="scarica" data-depth="40">
+    <div class="download">
+      <p class="depth-tag">40 metri, sul fondo</p>
+      <h2>Scarica LogBuoy</h2>
+      <div id="releases" class="releases" aria-live="polite">
+        <p class="loading">Cerco l'ultima versione…</p>
+      </div>
+      <div class="howto">
+        <h3>Installazione</h3>
+        <ol>
+          <li>Apri il file scaricato e segui l'installazione: non servono permessi da amministratore.</li>
+          <li>Se Windows mostra "Windows ha protetto il PC", clicca <b>Ulteriori informazioni</b> e poi <b>Esegui comunque</b>. Compare perché il programma non ha una firma digitale a pagamento.</li>
+          <li>Per aggiornare, installa la nuova versione sopra quella vecchia: impostazioni e password restano.</li>
+        </ol>
+        <p class="req">Serve Windows 10 o 11 a 64 bit, un account Garmin Connect e uno SSI.</p>
+      </div>
+    </div>
+    <footer class="foot">
+      <img src="assets/logo.svg" alt="" width="28" height="28">
+      <p>LogBuoy è un progetto indipendente, non affiliato né approvato da Garmin o da SSI. I nomi Garmin, Descent e SSI appartengono ai rispettivi proprietari.</p>
+    </footer>
+  </section>
+</main>
+
+<!-- password facoltativa (si attiva da config.js) -->
+<div class="gate" id="gate" hidden>
+  <form class="gate-box" id="gateForm">
+    <img src="assets/logo.svg" alt="" width="64" height="64">
+    <h2>LogBuoy</h2>
+    <p>Questa pagina è riservata. Inserisci la password che ti è stata data.</p>
+    <label for="gatePw" class="sr">Password</label>
+    <input id="gatePw" type="password" autocomplete="current-password" placeholder="Password">
+    <button class="btn primary" type="submit">Entra</button>
+    <p class="gate-err" id="gateErr" role="alert"></p>
+  </form>
+</div>
+
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/scene.js"></script>
+</body>
+</html>
