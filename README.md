@@ -19,3 +19,6 @@ Tiene lontani i curiosi, ma non protegge i file nelle Release.
 
 Caratteri: Atkinson Hyperlegible Next (SIL OFL). Grafica 3D: Three.js (MIT).
 LogBuoy è un progetto indipendente, non affiliato a Garmin o SSI.
+
+Dopo ogni modifica a CSS o JavaScript aggiorna il numero `?v=` in `index.html`:
+GitHub Pages fa tenere i file in cache ai browser per 10 minuti, e il numero nuovo li obbliga a scaricarli subito.
