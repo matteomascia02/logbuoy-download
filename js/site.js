@@ -59,6 +59,7 @@ function note(md) {
     if (/^\*\*Installazione:\*\*/.test(t)) continue;   // gia' spiegato sotto
     if (/^[-*] /.test(t)) { if (!lista) { html += "<ul>"; lista = true; } html += `<li>${inl(t.slice(2))}</li>`; continue; }
     if (lista && /^\s{2,}[-*] /.test(r)) { html += `<li>${inl(r.trim().slice(2))}</li>`; continue; }
+    if (lista && /^\s{2,}\S/.test(r)) { html = html.replace(/<\/li>$/, ` ${inl(t)}</li>`); continue; }  // a capo dentro un punto
     if (lista) { html += "</ul>"; lista = false; }
     if (t) html += `<p>${inl(t)}</p>`;
   }
