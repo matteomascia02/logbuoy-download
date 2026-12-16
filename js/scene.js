@@ -1,4 +1,4 @@
-// LogBuoy: la discesa. Superficie con il pedagno, poi giu' lungo la sagola fino al fondale.
+// LogBuoy: la discesa. Superficie con il pedagno, poi giu' lungo la sagola fino al sub sul fondo.
 // La profondita' arriva da site.js (evento "lb-depth") ed e' legata allo scorrimento.
 import * as THREE from "./three.module.min.js";
 
@@ -143,29 +143,93 @@ function avvia() {
   scene.add(pedagno);
   const PX = piccolo ? 1.25 : 2.9, PZ = piccolo ? 1.5 : 0;
 
-  // ---------- sagola fino al fondale ----------
-  const fondoSagola = new THREE.Vector3(PX + 1.4, FONDO + 0.6, PZ - 1.2);
+  // ---------- il sub, in fondo, con il mulinello in mano ----------
+  // Coordinate locali: x lungo il corpo (testa verso x piccola, pinne verso x grande), y = schiena.
+  const sub = new THREE.Group();
+  const muta = new THREE.MeshStandardMaterial({ color: "#2F4A57", roughness: 0.7 });
+  const nero = new THREE.MeshStandardMaterial({ color: "#1D292E", roughness: 0.6 });
+  const parte = (geo, mat, x, y, z, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.z = rz; sub.add(m); return m; };
+  const tra = (a, b, r, mat) => {   // capsula da un punto a un altro (braccia)
+    const d = new THREE.Vector3().subVectors(b, a), l = d.length();
+    const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(0.01, l - 2 * r), 6, 12), mat);
+    m.position.copy(a).addScaledVector(d, 0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    sub.add(m); return m;
+  };
+  // testa, maschera, erogatore
+  parte(new THREE.SphereGeometry(0.17, 20, 14), muta, 0.56, -0.04, 0);
+  parte(new THREE.BoxGeometry(0.07, 0.13, 0.27), arancio, 0.42, -0.06, 0);
+  parte(new THREE.BoxGeometry(0.02, 0.09, 0.21), new THREE.MeshStandardMaterial({ color: "#0B1A22", roughness: 0.1, metalness: 0.5 }), 0.385, -0.06, 0);
+  parte(new THREE.CylinderGeometry(0.045, 0.045, 0.09, 12), nero, 0.44, -0.2, 0, Math.PI / 2);
+  const bocca = new THREE.Vector3(0.4, -0.22, 0);
+  // busto e jacket
+  parte(new THREE.CapsuleGeometry(0.26, 0.78, 8, 18), muta, 1.15, 0, 0, Math.PI / 2);
+  parte(new THREE.BoxGeometry(0.5, 0.05, 0.54), nero, 1.0, 0.22, 0);
+  parte(new THREE.BoxGeometry(0.06, 0.06, 0.56), arancio, 0.82, 0.2, 0);
+  // bombola con rubinetteria
+  const acciaio = new THREE.MeshStandardMaterial({ color: "#C9D3D6", roughness: 0.35, metalness: 0.6 });
+  parte(new THREE.CylinderGeometry(0.14, 0.14, 0.95, 20), acciaio, 1.08, 0.36, 0, Math.PI / 2);
+  parte(new THREE.SphereGeometry(0.14, 20, 12), acciaio, 0.605, 0.36, 0);
+  parte(new THREE.SphereGeometry(0.14, 20, 12), acciaio, 1.555, 0.36, 0);
+  parte(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 12), new THREE.MeshStandardMaterial({ color: "#4A5459", metalness: 0.7, roughness: 0.3 }), 0.55, 0.37, 0, Math.PI / 2);
+  // gambe e pinne (le pinne battono piano)
+  const pinne = [];
+  for (const zz of [-0.13, 0.13]) {
+    parte(new THREE.CapsuleGeometry(0.11, 0.72, 6, 12), muta, 1.98, -0.03, zz, Math.PI / 2);
+    const caviglia = new THREE.Group();
+    caviglia.position.set(2.38, -0.03, zz);
+    const pala = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.025, 0.25), nero);
+    pala.position.x = 0.3;
+    const punta = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.027, 0.25), arancio);
+    punta.position.x = 0.53;
+    caviglia.add(pala, punta);
+    sub.add(caviglia); pinne.push(caviglia);
+  }
+  // braccia: la destra tiene il mulinello, la sinistra lungo il corpo
+  const mano = new THREE.Vector3(0.02, -0.12, -0.24);
+  tra(new THREE.Vector3(0.78, -0.08, -0.24), mano, 0.075, muta);
+  tra(new THREE.Vector3(0.78, -0.08, 0.24), new THREE.Vector3(1.28, -0.26, 0.3), 0.075, muta);
+  const mulinello = new THREE.Group();
+  const ruota = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 24), arancio);
+  ruota.rotation.x = Math.PI / 2;
+  const mozzo = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 12), nero);
+  mozzo.rotation.x = Math.PI / 2;
+  mulinello.add(ruota, mozzo);
+  mulinello.position.copy(mano).add(new THREE.Vector3(-0.08, 0.02, 0));
+  sub.add(mulinello);
+
+  // posizione: a destra dei download, con la mano sulla sagola
+  // computer: sub a destra della sagola; telefono: a sinistra, girato verso la sagola
+  const manoMondo = piccolo ? new THREE.Vector3(PX - 0.2, FONDO + 1.1, PZ + 0.6) : new THREE.Vector3(PX + 1.2, FONDO + 2.6, PZ + 0.8);
+  sub.scale.setScalar(piccolo ? 1.0 : 1.45);
+  sub.rotation.set(0, piccolo ? Math.PI - 0.55 : 0.62, piccolo ? 0.06 : -0.06);
+  sub.updateMatrixWorld();
+  const offset = mulinello.position.clone().multiplyScalar(sub.scale.x).applyEuler(sub.rotation);
+  sub.position.copy(manoMondo).sub(offset);
+  const subY = sub.position.y;
+  scene.add(sub);
+  sub.updateMatrixWorld();
+  // la torcia del sub: illumina lui e il fondale vicino
+  const torcia = new THREE.PointLight("#BFEFF7", 9, 7, 1.6);
+  torcia.position.copy(manoMondo).add(new THREE.Vector3(0.6, 0.9, 1.2));
+  scene.add(torcia);
+  const fascio = new THREE.SpotLight("#E8FBFF", 25, 12, 0.45, 0.7, 1.4);
+  const testaMondo = sub.localToWorld(new THREE.Vector3(0.45, 0.0, 0));
+  fascio.position.copy(testaMondo);
+  fascio.target.position.copy(testaMondo).add(new THREE.Vector3(piccolo ? 2.2 : -2.2, -2.6, 0.4));
+  scene.add(fascio, fascio.target);
+
+  // ---------- sagola: dal pedagno al mulinello del sub ----------
   const curva = new THREE.CatmullRomCurve3([
     new THREE.Vector3(PX, -1.6, PZ),
     new THREE.Vector3(PX + 0.25, -10, PZ - 0.2),
     new THREE.Vector3(PX + 0.6, -22, PZ - 0.5),
-    new THREE.Vector3(PX + 1.0, -33, PZ - 0.9),
-    fondoSagola,
+    new THREE.Vector3(piccolo ? PX + 0.3 : PX + 1.0, -33, PZ - 0.3),
+    manoMondo,
   ]);
   const sagola = new THREE.Mesh(new THREE.TubeGeometry(curva, 120, 0.028, 6, false),
     new THREE.MeshStandardMaterial({ color: "#E9F1F3", roughness: 0.8, emissive: "#3A6E7C", emissiveIntensity: 0.25 }));
   scene.add(sagola);
-  // mulinello sul fondo
-  const mulinello = new THREE.Group();
-  const ruota = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.16, 28), arancio);
-  ruota.rotation.z = Math.PI / 2;
-  mulinello.add(ruota);
-  const mozzo = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 16), new THREE.MeshStandardMaterial({ color: "#2B3B42" }));
-  mozzo.rotation.z = Math.PI / 2;
-  mulinello.add(mozzo);
-  mulinello.position.copy(fondoSagola).add(new THREE.Vector3(0, -0.15, 0));
-  mulinello.rotation.y = 0.6;
-  scene.add(mulinello);
 
   // ---------- fondale ----------
   const gFondo = new THREE.PlaneGeometry(260, 260, 80, 80);
@@ -222,7 +286,18 @@ function avvia() {
     nBolle);
   const datiBolle = [];
   const tmp = new THREE.Object3D();
-  function nuovaBolla(b, sotto) {
+  const N_SUB = 22, boccaMondo = new THREE.Vector3();
+  function nuovaBolla(b, sotto, i = 0) {
+    if (i >= nBolle - N_SUB) {   // bolle del sub: partono dall'erogatore
+      boccaMondo.copy(bocca); sub.localToWorld(boccaMondo);
+      b.x = boccaMondo.x + (Math.random() - 0.5) * 0.12;
+      b.z = boccaMondo.z + (Math.random() - 0.5) * 0.12;
+      b.y = sotto ? boccaMondo.y - Math.random() * 1.2 : boccaMondo.y + Math.random() * (Math.abs(boccaMondo.y) - 1);
+      b.r = 0.025 + Math.random() * 0.06;
+      b.v = 0.9 + Math.random() * 1.1;
+      b.f = Math.random() * 6;
+      return;
+    }
     const vicino = Math.random() < 0.55;
     b.x = vicino ? PX + 0.6 + (Math.random() - 0.5) * 2 : -9 + Math.random() * 18;
     b.z = vicino ? PZ - 0.6 + (Math.random() - 0.5) * 2 : -7 + Math.random() * 8;
@@ -231,7 +306,7 @@ function avvia() {
     b.v = 0.7 + Math.random() * 1.2 + b.r * 6;
     b.f = Math.random() * 6;
   }
-  for (let i = 0; i < nBolle; i++) { const b = {}; nuovaBolla(b, false); datiBolle.push(b); }
+  for (let i = 0; i < nBolle; i++) { const b = {}; nuovaBolla(b, false, i); datiBolle.push(b); }
   scene.add(bolle);
 
   // ---------- particelle in sospensione ----------
@@ -316,7 +391,7 @@ function avvia() {
     for (let i = 0; i < nBolle; i++) {
       const b = datiBolle[i];
       if (!riduci) b.y += b.v * dt;
-      if (b.y > -0.25) nuovaBolla(b, true);
+      if (b.y > -0.25) nuovaBolla(b, true, i);
       tmp.position.set(b.x + Math.sin(t * 2 + b.f) * 0.06, b.y, b.z + Math.cos(t * 1.7 + b.f) * 0.06);
       const s = b.r * (1 + Math.max(0, b.y - FONDO) / 60);  // salendo si espandono
       tmp.scale.set(s, s * 0.9, s);
@@ -327,7 +402,10 @@ function avvia() {
     bolle.visible = sotto || prof > -1;
     neve.visible = sotto;
     if (!riduci) neve.rotation.y = t * 0.01;
-    mulinello.children[0].rotation.x = t * 0.2;
+    // il sub: galleggia appena e batte le pinne
+    sub.position.y = subY + Math.sin(t * 0.7) * 0.05;
+    pinne[0].rotation.z = Math.sin(t * 1.5) * 0.3;
+    pinne[1].rotation.z = -Math.sin(t * 1.5) * 0.3;
 
     renderer.render(scene, camera);
   }
