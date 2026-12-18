@@ -163,3 +163,5 @@ main{position:relative;z-index:2}
   html{scroll-behavior:auto}
   .scroll-hint span{animation:none}
 }
+
+.hero .compat{margin:12px 0 0;font-size:15px;color:#16404F;opacity:.85;max-width:60ch;font-weight:600}
