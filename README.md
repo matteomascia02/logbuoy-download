@@ -4,7 +4,7 @@
 
 Pagina pubblica per scaricare **LogBuoy**, il programma che porta le immersioni del tuo Garmin nel logbook SSI.
 
-**Sito:** https://matteomascia02.github.io/logbuoy-download/
+**Sito:** https://logbuoy.it
 
 Gli installer sono nella cartella `files/`, **cifrati** (AES-256-GCM): si scaricano dal sito inserendo la
 chiave di download della versione, che cambia a ogni versione. Il codice del programma è in un repository privato;
