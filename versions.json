@@ -1,0 +1,32 @@
+{
+  "versioni": [
+    {
+      "versione": "1.2.1",
+      "data": "2026-12-15T22:10:25Z",
+      "file": "files/LogBuoy-1.2.1.lbk",
+      "dimensione": 16142988,
+      "nome_exe": "LogBuoy-Setup-1.2.1.exe",
+      "verifica": {
+        "salt": "hx6axVtMkBO9Xvko4Xtp7w==",
+        "iv": "k2MWsYbl4smK7nb+",
+        "dati": "rNPTyCjshRsiXIiYb8unmDLvAbxzVMQ=",
+        "iterazioni": 600000
+      },
+      "note": "- Le immersioni già salvate su SSI non si possono più selezionare: casella disattivata, ignorate da \"Seleziona tutte\".\n  Valgono come salvate quelle trovate nel logbook SSI con stesso giorno e ora, e quelle caricate in questa sessione.\n- Un'immersione caricata in passato ma non più presente nel logbook SSI (per esempio cancellata) torna selezionabile.\n- Le immersioni \"forse già presenti\" restano selezionabili, da controllare a occhio."
+    },
+    {
+      "versione": "1.2.0",
+      "data": "2026-12-15T22:02:52Z",
+      "file": "files/LogBuoy-1.2.0.lbk",
+      "dimensione": 16141967,
+      "nome_exe": "LogBuoy-Setup-1.2.0.exe",
+      "verifica": {
+        "salt": "jFukVYImRInQYFCIrttbIA==",
+        "iv": "k8cQs7dTzQ7F5Vfd",
+        "dati": "wPvx7XgAxuRLCLC1JfbRdFlNhPyD45U=",
+        "iterazioni": 600000
+      },
+      "note": "- Casella \"Seleziona tutte\" in cima all'elenco: seleziona o deseleziona tutte le immersioni con un clic e mostra quante sono selezionate."
+    }
+  ]
+}
