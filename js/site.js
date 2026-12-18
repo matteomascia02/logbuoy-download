@@ -1,6 +1,5 @@
 // LogBuoy: profondita' legata allo scorrimento, versioni da GitHub, password facoltativa.
 const CFG = Object.assign({
-  repo: "matteomascia02/logbuoy-download",
   profonditaMax: 40,
   passwordSha256: "",
 }, window.LOGBUOY || {});
@@ -67,40 +66,126 @@ function note(md) {
   return html;
 }
 
-function scheda(rel, ultima) {
-  const file = (rel.assets || []).find((a) => /\.(exe|zip)$/i.test(a.name));
-  const ver = rel.tag_name.replace(/^v/, "");
-  const link = file ? file.browser_download_url : rel.html_url;
+function scheda(v, ultima) {
   return `<article class="rel ${ultima ? "latest" : "old"}">
     <div class="tag">${ultima ? "Ultima versione" : "Versione precedente"}</div>
-    <h3>LogBuoy ${esc(ver)}</h3>
-    <div class="date">Pubblicata il ${data(rel.published_at)}</div>
-    <a class="btn primary" href="${esc(link)}" ${file ? "download" : ""}>Scarica ${esc(ver)}${file ? ` <span class="size">${mb(file.size)}</span>` : ""}</a>
-    ${rel.body ? `<div class="notes">${note(rel.body)}</div>` : ""}
+    <h3>LogBuoy ${esc(v.versione)}</h3>
+    <div class="date">Pubblicata il ${data(v.data)}</div>
+    <button class="btn primary" type="button" data-scarica="${esc(v.versione)}">Scarica ${esc(v.versione)} <span class="size">${mb(v.dimensione)}</span></button>
+    ${v.note ? `<div class="notes">${note(v.note)}</div>` : ""}
   </article>`;
 }
 
+let VERSIONI = [];
 async function versioni() {
   const box = $("releases");
-  const pagina = `https://github.com/${CFG.repo}/releases`;
   try {
-    const r = await fetch(`https://api.github.com/repos/${CFG.repo}/releases?per_page=10`, { headers: { Accept: "application/vnd.github+json" } });
+    const r = await fetch("versions.json", { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
-    const tutte = (await r.json()).filter((x) => !x.draft && !x.prerelease)
-      .sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
-    if (!tutte.length) { box.innerHTML = `<p class="err">Non c'è ancora una versione pubblicata. Torna tra poco.</p>`; return; }
-    const [ultima, prec] = tutte;
-    box.innerHTML = scheda(ultima, true) + (prec ? scheda(prec, false) : "");
-    // pulsante in superficie: scarica direttamente l'ultima
-    const file = (ultima.assets || []).find((a) => /\.(exe|zip)$/i.test(a.name));
-    const ver = ultima.tag_name.replace(/^v/, "");
-    $("heroDownload").textContent = `Scarica LogBuoy ${ver}`;
-    if (file) { $("heroDownload").href = file.browser_download_url; $("heroDownload").setAttribute("download", ""); }
-    $("heroMeta").textContent = `Per Windows 10 e 11${file ? `, ${mb(file.size)}` : ""}`;
+    VERSIONI = (await r.json()).versioni || [];
+    if (!VERSIONI.length) { box.innerHTML = `<p class="err">Non c'è ancora una versione pubblicata. Torna tra poco.</p>`; return; }
+    box.innerHTML = VERSIONI.slice(0, 2).map((v, i) => scheda(v, i === 0)).join("");
+    const u = VERSIONI[0];
+    $("heroDownload").textContent = `Scarica LogBuoy ${u.versione}`;
+    $("heroDownload").dataset.scarica = u.versione;
+    $("heroMeta").textContent = `Per Windows 10 e 11, ${mb(u.dimensione)}. Serve la chiave di download.`;
   } catch {
-    box.innerHTML = `<p class="err">Non riesco a leggere le versioni in questo momento. Le trovi tutte nella <a href="${pagina}">pagina delle versioni</a>.</p>`;
+    box.innerHTML = `<p class="err">Non riesco a leggere le versioni in questo momento. Riprova tra qualche minuto.</p>`;
   }
 }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-scarica]");
+  if (!b || !VERSIONI.length) return;
+  e.preventDefault();
+  apriChiave(VERSIONI.find((v) => v.versione === b.dataset.scarica) || VERSIONI[0]);
+});
+
+/* ------------------------------------------------------------------ */
+/* chiave di download: verifica, scarica il file cifrato, decifra      */
+/* ------------------------------------------------------------------ */
+const canonica = (k) => k.toUpperCase().replace(/[^A-Z0-9]/g, "");
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function derivaChiave(chiave, salt, iterazioni) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(canonica(chiave)), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iterazioni, hash: "SHA-256" }, base,
+    { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+}
+async function chiaveGiusta(v, chiave) {
+  try {
+    const x = v.verifica;
+    const k = await derivaChiave(chiave, b64(x.salt), x.iterazioni);
+    const out = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(x.iv) }, k, b64(x.dati));
+    return new TextDecoder().decode(out) === "LogBuoy";
+  } catch { return false; }
+}
+async function scaricaCifrato(v, avanzamento) {
+  const r = await fetch(v.file);
+  if (!r.ok || !r.body) throw new Error("download");
+  const totale = v.dimensione || Number(r.headers.get("Content-Length")) || 0;
+  const lettore = r.body.getReader(), pezzi = [];
+  let letti = 0;
+  for (;;) {
+    const { done, value } = await lettore.read();
+    if (done) break;
+    pezzi.push(value); letti += value.length;
+    if (totale) avanzamento(Math.min(99, Math.round((letti / totale) * 100)));
+  }
+  const tutto = new Uint8Array(letti);
+  let p = 0; for (const c of pezzi) { tutto.set(c, p); p += c.length; }
+  return tutto;
+}
+async function decifra(buf, chiave) {
+  if (new TextDecoder().decode(buf.slice(0, 4)) !== "LBK1") throw new Error("formato");
+  const iterazioni = new DataView(buf.buffer).getUint32(4);
+  const salt = buf.slice(8, 24), iv = buf.slice(24, 36);
+  const k = await derivaChiave(chiave, salt, iterazioni);
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv }, k, buf.subarray(36));
+}
+
+let versioneScelta = null, occupato = false;
+function apriChiave(v) {
+  versioneScelta = v;
+  $("keyTitle").textContent = `Scarica LogBuoy ${v.versione}`;
+  $("keyErr").textContent = ""; $("keyState").textContent = ""; $("keyBar").hidden = true;
+  const salvata = sessionStorage.getItem("lb-chiave-" + v.versione);
+  $("keyInput").value = salvata || "";
+  $("keyBox").hidden = false; document.body.style.overflow = "hidden";
+  setTimeout(() => $("keyInput").focus(), 30);
+}
+function chiudiChiave() { if (occupato) return; $("keyBox").hidden = true; document.body.style.overflow = ""; }
+$("keyClose").addEventListener("click", chiudiChiave);
+$("keyBox").addEventListener("click", (e) => { if (e.target === $("keyBox")) chiudiChiave(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("keyBox").hidden) chiudiChiave(); });
+$("keyForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (occupato) return;
+  const v = versioneScelta, chiave = $("keyInput").value.trim();
+  if (canonica(chiave).length < 6) { $("keyErr").textContent = "Inserisci la chiave di download."; return; }
+  occupato = true; $("keyGo").disabled = true; $("keyErr").textContent = "";
+  try {
+    $("keyState").textContent = "Controllo la chiave…";
+    if (!(await chiaveGiusta(v, chiave))) {
+      $("keyErr").textContent = `Chiave non valida per la versione ${v.versione}. Ogni versione ha la sua chiave.`;
+      $("keyState").textContent = ""; $("keyInput").select(); return;
+    }
+    try { sessionStorage.setItem("lb-chiave-" + v.versione, chiave); } catch {}
+    $("keyBar").hidden = false; $("keyFill").style.width = "0%";
+    const buf = await scaricaCifrato(v, (pc) => { $("keyState").textContent = `Scarico… ${pc}%`; $("keyFill").style.width = pc + "%"; });
+    $("keyState").textContent = "Sblocco il file…";
+    const exe = await decifra(buf, chiave);
+    const url = URL.createObjectURL(new Blob([exe], { type: "application/octet-stream" }));
+    const a = document.createElement("a"); a.href = url; a.download = v.nome_exe || `LogBuoy-Setup-${v.versione}.exe`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    $("keyFill").style.width = "100%";
+    $("keyState").textContent = `Fatto: ${a.download} è nei tuoi download.`;
+  } catch {
+    $("keyErr").textContent = "Il download non è riuscito. Controlla la connessione e riprova.";
+    $("keyState").textContent = "";
+  } finally {
+    occupato = false; $("keyGo").disabled = false;
+  }
+});
 
 /* ------------------------------------------------------------------ */
 /* password facoltativa (config.js: passwordSha256)                    */

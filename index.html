@@ -12,8 +12,8 @@
 <meta property="og:description" content="Le immersioni del tuo Garmin nel logbook SSI, senza riscriverle a mano.">
 <meta property="og:image" content="assets/logo-512.png">
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=202612161344">
-<script src="config.js?v=202612161344"></script>
+<link rel="stylesheet" href="css/site.css?v=202612181507">
+<script src="config.js?v=202612181507"></script>
 </head>
 <body>
 
@@ -40,7 +40,7 @@
       <h1>Le immersioni del tuo Garmin, nel logbook SSI.</h1>
       <p class="lead">Come il pedagno porta in superficie il segnale del sub, LogBuoy porta le immersioni dall'orologio al tuo logbook digitale. Senza riscriverle a mano.</p>
       <div class="hero-actions">
-        <a class="btn primary" id="heroDownload" href="#scarica">Scarica LogBuoy</a>
+        <a class="btn primary" id="heroDownload" href="#scarica" data-scarica="">Scarica LogBuoy</a>
         <span class="hero-meta" id="heroMeta">Per Windows 10 e 11</span>
       </div>
     </div>
@@ -106,6 +106,7 @@
       <div class="howto">
         <h3>Installazione</h3>
         <ol>
+          <li>Premi "Scarica" e inserisci la chiave di download: ogni versione ha la sua. Il file viene sbloccato nel browser e salvato nei download.</li>
           <li>Apri il file scaricato e segui l'installazione: non servono permessi da amministratore.</li>
           <li>Se Windows mostra "Windows ha protetto il PC", clicca <b>Ulteriori informazioni</b> e poi <b>Esegui comunque</b>. Compare perché il programma non ha una firma digitale a pagamento.</li>
           <li>Per aggiornare, installa la nuova versione sopra quella vecchia: impostazioni e password restano.</li>
@@ -120,6 +121,22 @@
   </section>
 </main>
 
+<!-- chiave di download -->
+<div class="keybox" id="keyBox" hidden>
+  <form class="keycard" id="keyForm" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
+    <button type="button" class="keyclose" id="keyClose" aria-label="Chiudi">×</button>
+    <img src="assets/logo.svg" alt="" width="48" height="48">
+    <h2 id="keyTitle">Scarica LogBuoy</h2>
+    <p>Per scaricare serve la <b>chiave di download</b> di questa versione, del tipo <code>LB-XXXX-XXXX-XXXX</code>. Te la dà chi ti ha passato il sito.</p>
+    <label for="keyInput" class="sr">Chiave di download</label>
+    <input id="keyInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LB-XXXX-XXXX-XXXX">
+    <button class="btn primary" id="keyGo" type="submit">Sblocca e scarica</button>
+    <div class="keybar" id="keyBar" hidden><div id="keyFill"></div></div>
+    <p class="keystate" id="keyState" aria-live="polite"></p>
+    <p class="gate-err" id="keyErr" role="alert"></p>
+  </form>
+</div>
+
 <!-- password facoltativa (si attiva da config.js) -->
 <div class="gate" id="gate" hidden>
   <form class="gate-box" id="gateForm">
@@ -133,7 +150,7 @@
   </form>
 </div>
 
-<script type="module" src="js/site.js?v=202612161344"></script>
-<script type="module" src="js/scene.js?v=202612161344"></script>
+<script type="module" src="js/site.js?v=202612181507"></script>
+<script type="module" src="js/scene.js?v=202612181507"></script>
 </body>
 </html>
