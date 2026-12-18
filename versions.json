@@ -1,6 +1,24 @@
 {
   "versioni": [
     {
+      "versione": "1.2.2",
+      "data": "2026-12-18T19:03:54Z",
+      "file": "files/LogBuoy-1.2.2.lbk",
+      "dimensione": 16141099,
+      "nome_exe": "LogBuoy-Setup-1.2.2.exe",
+      "note": "- Nuova scritta sotto il nome: \"Le tue immersioni, dritte nel logbook\".\n- Nella schermata di accesso, una nota ricorda che LogBuoy è un tool indipendente e non ufficiale.",
+      "accesso": {
+        "iterazioni": 600000,
+        "clienti": {
+          "e00b155f6bdcdf4661512841c369d3ea": {
+            "s": "PIlgOZEj+f+bSxm0VxUumQ==",
+            "iv": "Za8Q9Zs50gIOKAP7",
+            "k": "jlt28Za3f7odRFBfByXT89wlQ8UfGp6EgnC3NbwbLba49DdXRsx755kgoxXWQUug"
+          }
+        }
+      }
+    },
+    {
       "versione": "1.2.1",
       "data": "2026-12-15T22:10:25Z",
       "file": "files/LogBuoy-1.2.1.lbk",
@@ -14,24 +32,6 @@
             "s": "wu5OI850+rL6NPVxnoFNhA==",
             "iv": "0iZaLd8W7B4pvzcs",
             "k": "XV9Mi7BecvArRgL6EA3VoCR8ziEpmtgzrUScMuoOm68Ge/mzU/1UmA0ea549R1k1"
-          }
-        }
-      }
-    },
-    {
-      "versione": "1.2.0",
-      "data": "2026-12-15T22:02:52Z",
-      "file": "files/LogBuoy-1.2.0.lbk",
-      "dimensione": 16141947,
-      "nome_exe": "LogBuoy-Setup-1.2.0.exe",
-      "note": "- Casella \"Seleziona tutte\" in cima all'elenco: seleziona o deseleziona tutte le immersioni con un clic e mostra quante sono selezionate.",
-      "accesso": {
-        "iterazioni": 600000,
-        "clienti": {
-          "e00b155f6bdcdf4661512841c369d3ea": {
-            "s": "W0jaqMXAXPZ9I+ad1TftJQ==",
-            "iv": "HVBVTnb2+ldVAtIa",
-            "k": "sWTYV4VwylfjLO7f3hBmb29w+DnkmcIiR4iI2ChOm6y8Sly/RPCPqL4FETxWvwuC"
           }
         }
       }
