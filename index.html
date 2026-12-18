@@ -12,8 +12,8 @@
 <meta property="og:description" content="Le immersioni del tuo Garmin nel logbook SSI, senza riscriverle a mano.">
 <meta property="og:image" content="assets/logo-512.png">
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=202612181507">
-<script src="config.js?v=202612181507"></script>
+<link rel="stylesheet" href="css/site.css?v=202612181930">
+<script src="config.js?v=202612181930"></script>
 </head>
 <body>
 
@@ -52,6 +52,19 @@
       <p class="depth-tag">6 metri</p>
       <h2>Basta copiare a mano</h2>
       <p>Il tuo Descent registra tutto: profondità, tempo, temperatura, pressioni della bombola, posizione GPS. LogBuoy prende quei dati da Garmin Connect e li scrive nel logbook SSI, immersione per immersione, con il sito giusto.</p>
+    </div>
+  </section>
+
+  <section class="stop" data-depth="10">
+    <div class="card wide video">
+      <p class="depth-tag">10 metri</p>
+      <h2>Guardalo in un minuto</h2>
+      <p>Dall'accesso al caricamento su SSI, con cinque immersioni di prova.</p>
+      <figure class="shot">
+        <video controls playsinline preload="none" poster="media/presentazione.jpg" width="1280" height="720">
+          <source src="media/presentazione.mp4" type="video/mp4">
+        </video>
+      </figure>
     </div>
   </section>
 
@@ -103,16 +116,7 @@
       <div id="releases" class="releases" aria-live="polite">
         <p class="loading">Cerco l'ultima versione…</p>
       </div>
-      <div class="howto">
-        <h3>Installazione</h3>
-        <ol>
-          <li>Premi "Scarica" e inserisci la chiave di download: ogni versione ha la sua. Il file viene sbloccato nel browser e salvato nei download.</li>
-          <li>Apri il file scaricato e segui l'installazione: non servono permessi da amministratore.</li>
-          <li>Se Windows mostra "Windows ha protetto il PC", clicca <b>Ulteriori informazioni</b> e poi <b>Esegui comunque</b>. Compare perché il programma non ha una firma digitale a pagamento.</li>
-          <li>Per aggiornare, installa la nuova versione sopra quella vecchia: impostazioni e password restano.</li>
-        </ol>
-        <p class="req">Serve Windows 10 o 11 a 64 bit, un account Garmin Connect e uno SSI.</p>
-      </div>
+      <p class="req">Serve Windows 10 o 11 a 64 bit, un account Garmin Connect e uno SSI.</p>
     </div>
     <footer class="foot">
       <img src="assets/logo.svg" alt="" width="28" height="28">
@@ -150,7 +154,7 @@
   </form>
 </div>
 
-<script type="module" src="js/site.js?v=202612181507"></script>
-<script type="module" src="js/scene.js?v=202612181507"></script>
+<script type="module" src="js/site.js?v=202612181930"></script>
+<script type="module" src="js/scene.js?v=202612181930"></script>
 </body>
 </html>

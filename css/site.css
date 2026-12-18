@@ -86,7 +86,9 @@ main{position:relative;z-index:2}
 .steps b{font-size:18px}
 .steps span{color:#C9DADF;font-size:15.5px}
 .shot{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
-.shot img{display:block;width:100%;height:auto}
+.shot img,.shot video{display:block;width:100%;height:auto;background:#06212E}
+.card.wide.video .shot{grid-row:1 / span 3;align-self:center}
+.bottom .req{margin:22px 0 0;color:var(--mist);font-size:15px}
 
 /* fondale: download */
 .bottom{min-height:100svh;padding:110px clamp(20px,6vw,88px) 40px clamp(72px,11vw,150px);display:flex;flex-direction:column;justify-content:center}
@@ -110,10 +112,6 @@ main{position:relative;z-index:2}
 .rel.old .notes{border-top-color:var(--line);color:#C9DADF}
 .releases .loading,.releases .err{grid-column:1 / -1;margin:0;padding:22px;border-radius:var(--r);background:var(--glass)}
 .releases .err a{color:#fff;font-weight:800}
-.howto{margin-top:34px;max-width:680px}
-.howto h3{font-size:20px;font-weight:800}
-.howto ol{margin:12px 0 0;padding-left:22px;color:#D6E4E8}
-.howto li{margin-bottom:8px}
 .req{color:var(--mist);font-size:15px}
 .foot{margin-top:60px;display:flex;align-items:center;gap:14px;max-width:680px;color:var(--mist);font-size:13.5px}
 .foot p{margin:0}
