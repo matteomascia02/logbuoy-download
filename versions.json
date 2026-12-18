@@ -7,9 +7,9 @@
       "dimensione": 16142988,
       "nome_exe": "LogBuoy-Setup-1.2.1.exe",
       "verifica": {
-        "salt": "hx6axVtMkBO9Xvko4Xtp7w==",
-        "iv": "k2MWsYbl4smK7nb+",
-        "dati": "rNPTyCjshRsiXIiYb8unmDLvAbxzVMQ=",
+        "salt": "pVUQ9S7qI2/xqd9UrFJqRg==",
+        "iv": "/VJwV3xG8Nv4VQDQ",
+        "dati": "mzzuhfjzs6+4lHPcQo3KbHLdl9Rsch0=",
         "iterazioni": 600000
       },
       "note": "- Le immersioni già salvate su SSI non si possono più selezionare: casella disattivata, ignorate da \"Seleziona tutte\".\n  Valgono come salvate quelle trovate nel logbook SSI con stesso giorno e ora, e quelle caricate in questa sessione.\n- Un'immersione caricata in passato ma non più presente nel logbook SSI (per esempio cancellata) torna selezionabile.\n- Le immersioni \"forse già presenti\" restano selezionabili, da controllare a occhio."
