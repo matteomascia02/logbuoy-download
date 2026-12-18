@@ -126,6 +126,8 @@ main{position:relative;z-index:2}
 .keycard input{width:100%;font:inherit;font-size:20px;font-weight:800;letter-spacing:.06em;text-align:center;text-transform:uppercase;
   padding:13px 14px;margin:18px 0 12px;border-radius:12px;border:2px solid #9DBAC4;background:#fff;color:var(--abyss)}
 .keycard input:focus{outline:none;border-color:var(--buoy)}
+.keycard input[type=email]{text-transform:none;letter-spacing:0;font-weight:600;font-size:17px}
+.keycard input + label + input{margin-top:10px}
 .keycard .btn{width:100%}
 .keycard .btn:disabled{opacity:.6;cursor:default}
 .keyclose{position:absolute;top:10px;right:12px;border:0;background:none;font-size:28px;line-height:1;color:#5B7C89;cursor:pointer;padding:4px 8px}

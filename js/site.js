@@ -88,7 +88,7 @@ async function versioni() {
     const u = VERSIONI[0];
     $("heroDownload").textContent = `Scarica LogBuoy ${u.versione}`;
     $("heroDownload").dataset.scarica = u.versione;
-    $("heroMeta").textContent = `Per Windows 10 e 11, ${mb(u.dimensione)}. Serve la chiave di download.`;
+    $("heroMeta").textContent = `Per Windows 10 e 11, ${mb(u.dimensione)}. Serve la tua chiave di download.`;
   } catch {
     box.innerHTML = `<p class="err">Non riesco a leggere le versioni in questo momento. Riprova tra qualche minuto.</p>`;
   }
@@ -104,19 +104,23 @@ document.addEventListener("click", (e) => {
 /* chiave di download: verifica, scarica il file cifrato, decifra      */
 /* ------------------------------------------------------------------ */
 const canonica = (k) => k.toUpperCase().replace(/[^A-Z0-9]/g, "");
+const normMail = (m) => m.trim().toLowerCase();
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-async function derivaChiave(chiave, salt, iterazioni) {
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(canonica(chiave)), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iterazioni, hash: "SHA-256" }, base,
-    { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+const hex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+async function impronta(m) {
+  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("LogBuoy|" + normMail(m)))).slice(0, 32);
 }
-async function chiaveGiusta(v, chiave) {
+// la chiave del file, sbloccata con chiave personale + mail; null se non valide
+async function chiaveFile(v, m, chiave) {
+  const acc = v.accesso || {}, voce = (acc.clienti || {})[await impronta(m)];
+  if (!voce) return null;
   try {
-    const x = v.verifica;
-    const k = await derivaChiave(chiave, b64(x.salt), x.iterazioni);
-    const out = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(x.iv) }, k, b64(x.dati));
-    return new TextDecoder().decode(out) === "LogBuoy";
-  } catch { return false; }
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(`${canonica(chiave)}|${normMail(m)}`), "PBKDF2", false, ["deriveKey"]);
+    const kek = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(voce.s), iterations: acc.iterazioni, hash: "SHA-256" }, base,
+      { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const raw = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(voce.iv) }, kek, b64(voce.k));
+    return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  } catch { return null; }
 }
 async function scaricaCifrato(v, avanzamento) {
   const r = await fetch(v.file);
@@ -134,12 +138,9 @@ async function scaricaCifrato(v, avanzamento) {
   let p = 0; for (const c of pezzi) { tutto.set(c, p); p += c.length; }
   return tutto;
 }
-async function decifra(buf, chiave) {
-  if (new TextDecoder().decode(buf.slice(0, 4)) !== "LBK1") throw new Error("formato");
-  const iterazioni = new DataView(buf.buffer).getUint32(4);
-  const salt = buf.slice(8, 24), iv = buf.slice(24, 36);
-  const k = await derivaChiave(chiave, salt, iterazioni);
-  return crypto.subtle.decrypt({ name: "AES-GCM", iv }, k, buf.subarray(36));
+async function decifra(buf, k) {
+  if (new TextDecoder().decode(buf.slice(0, 4)) !== "LBK2") throw new Error("formato");
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(4, 16) }, k, buf.subarray(16));
 }
 
 let versioneScelta = null, occupato = false;
@@ -147,10 +148,11 @@ function apriChiave(v) {
   versioneScelta = v;
   $("keyTitle").textContent = `Scarica LogBuoy ${v.versione}`;
   $("keyErr").textContent = ""; $("keyState").textContent = ""; $("keyBar").hidden = true;
-  const salvata = sessionStorage.getItem("lb-chiave-" + v.versione);
-  $("keyInput").value = salvata || "";
+  let m = "", k = "";
+  try { m = localStorage.getItem("lb-mail") || ""; k = localStorage.getItem("lb-chiave") || ""; } catch {}
+  $("mailInput").value = m; $("keyInput").value = k;
   $("keyBox").hidden = false; document.body.style.overflow = "hidden";
-  setTimeout(() => $("keyInput").focus(), 30);
+  setTimeout(() => (m ? $("keyInput") : $("mailInput")).focus(), 30);
 }
 function chiudiChiave() { if (occupato) return; $("keyBox").hidden = true; document.body.style.overflow = ""; }
 $("keyClose").addEventListener("click", chiudiChiave);
@@ -159,20 +161,22 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("keyB
 $("keyForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (occupato) return;
-  const v = versioneScelta, chiave = $("keyInput").value.trim();
-  if (canonica(chiave).length < 6) { $("keyErr").textContent = "Inserisci la chiave di download."; return; }
+  const v = versioneScelta, m = $("mailInput").value.trim(), chiave = $("keyInput").value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { $("keyErr").textContent = "Inserisci la tua mail."; $("mailInput").focus(); return; }
+  if (canonica(chiave).length < 6) { $("keyErr").textContent = "Inserisci la tua chiave di download."; $("keyInput").focus(); return; }
   occupato = true; $("keyGo").disabled = true; $("keyErr").textContent = "";
   try {
-    $("keyState").textContent = "Controllo la chiave…";
-    if (!(await chiaveGiusta(v, chiave))) {
-      $("keyErr").textContent = `Chiave non valida per la versione ${v.versione}. Ogni versione ha la sua chiave.`;
+    $("keyState").textContent = "Controllo mail e chiave…";
+    const k = await chiaveFile(v, m, chiave);
+    if (!k) {
+      $("keyErr").textContent = "Mail o chiave non corrette. Usa la mail con cui ti sei registrato e la chiave che ti è stata data.";
       $("keyState").textContent = ""; $("keyInput").select(); return;
     }
-    try { sessionStorage.setItem("lb-chiave-" + v.versione, chiave); } catch {}
+    try { localStorage.setItem("lb-mail", m); localStorage.setItem("lb-chiave", chiave); } catch {}
     $("keyBar").hidden = false; $("keyFill").style.width = "0%";
     const buf = await scaricaCifrato(v, (pc) => { $("keyState").textContent = `Scarico… ${pc}%`; $("keyFill").style.width = pc + "%"; });
     $("keyState").textContent = "Sblocco il file…";
-    const exe = await decifra(buf, chiave);
+    const exe = await decifra(buf, k);
     const url = URL.createObjectURL(new Blob([exe], { type: "application/octet-stream" }));
     const a = document.createElement("a"); a.href = url; a.download = v.nome_exe || `LogBuoy-Setup-${v.versione}.exe`;
     document.body.appendChild(a); a.click(); a.remove();

@@ -12,8 +12,8 @@
 <meta property="og:description" content="Le immersioni del tuo Garmin nel logbook SSI, senza riscriverle a mano.">
 <meta property="og:image" content="assets/logo-512.png">
 <link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=202612181930">
-<script src="config.js?v=202612181930"></script>
+<link rel="stylesheet" href="css/site.css?v=202612181945">
+<script src="config.js?v=202612181945"></script>
 </head>
 <body>
 
@@ -131,7 +131,9 @@
     <button type="button" class="keyclose" id="keyClose" aria-label="Chiudi">×</button>
     <img src="assets/logo.svg" alt="" width="48" height="48">
     <h2 id="keyTitle">Scarica LogBuoy</h2>
-    <p>Per scaricare serve la <b>chiave di download</b> di questa versione, del tipo <code>LB-XXXX-XXXX-XXXX</code>. Te la dà chi ti ha passato il sito.</p>
+    <p>Inserisci la tua mail e la tua <b>chiave di download</b> personale, del tipo <code>LB-XXXX-XXXX-XXXX</code>. Vale per tutte le versioni.</p>
+    <label for="mailInput" class="sr">Mail</label>
+    <input id="mailInput" type="email" autocomplete="email" spellcheck="false" placeholder="La tua mail">
     <label for="keyInput" class="sr">Chiave di download</label>
     <input id="keyInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LB-XXXX-XXXX-XXXX">
     <button class="btn primary" id="keyGo" type="submit">Sblocca e scarica</button>
@@ -154,7 +156,7 @@
   </form>
 </div>
 
-<script type="module" src="js/site.js?v=202612181930"></script>
-<script type="module" src="js/scene.js?v=202612181930"></script>
+<script type="module" src="js/site.js?v=202612181945"></script>
+<script type="module" src="js/scene.js?v=202612181945"></script>
 </body>
 </html>
